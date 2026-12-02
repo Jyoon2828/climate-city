@@ -32,3 +32,23 @@ aside{padding:17px;background:#fdfdf7;max-height:calc(100dvh - 96px);overflow:au
 #moveBadge img{width:34px;height:26px;object-fit:contain}
 #movePreview.blocked #moveTarget{fill:#f8cea366;stroke:#975731;stroke-dasharray:5 3}
 #movePreview.blocked #moveBadge{border-color:#975731;color:#794221}
+
+.mission-card{padding:12px 14px;border:1px solid #b8cfbc;border-left:5px solid #56816c;border-radius:12px;background:#eef5e9;color:#213e35;line-height:1.5}
+.mission-card h3{font-size:1rem;margin:0 0 4px;font-weight:800}.mission-card p{margin:0;font-size:.9rem}
+.mission-card .living-counts{margin-top:6px;font-size:.82rem;font-weight:700;color:#39554b;font-variant-numeric:tabular-nums}
+.mission-card[data-state=incomplete],.mission-card[data-state=working]{background:#fff5df;border-color:#d4b467;border-left-color:#a27018}
+.mission-card[data-state=complete]{background:#e2f4e6;border-color:#77a78a;border-left-color:#32744c}
+
+.inspect-facility{position:absolute;left:14px;top:76px;z-index:2;min-height:42px;background:#fffdf1f5;color:#28584e;border:1px solid #789183;border-radius:12px;padding:6px 12px;font-size:14px;box-shadow:0 2px 7px #173f452a}
+#facilityDialog{width:min(510px,92vw);max-height:92dvh;overflow:auto;padding:0 0 14px;color:#224e47;background:#fcfaf0;border:2px solid #648478;border-radius:20px;box-shadow:0 15px 50px #143d4266}
+#facilityDialog::backdrop{background:#1e393b80}
+#facilityDialog .guide-heading{margin:0;padding:14px 18px;background:#e6efde}
+.facility-choice{display:flex;gap:12px;align-items:center;padding:12px 18px 8px}
+.facility-choice select{flex:1;min-width:0}
+#facilityCanvas{width:calc(100% - 28px);height:clamp(145px,36dvh,320px);display:block;touch-action:none;cursor:grab;margin:0 auto;border:1px solid #d0dbca;border-radius:14px;background:#edf2eb}
+#facilityCanvas:active{cursor:grabbing}
+.facility-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:10px 12px 0}
+.facility-controls button{min-height:42px;padding:6px 12px}
+.facility-controls [aria-pressed=true]{background:#265e50;color:white}
+#facilityNote{text-align:center;font-size:.86rem;line-height:1.5;margin:8px 14px 0}
+@media(max-width:740px){.inspect-facility{left:8px;top:64px;min-height:38px;font-size:13px}}

@@ -4,7 +4,7 @@ const kinds={
   school:['학교','학교를 옮길 빈 칸을 눌러요.'],clinic:['병원','병원을 옮길 빈 칸을 눌러요.'],
   home:['집','빈 땅에 집을 놓아요.'],apartment:['아파트','여러 가족이 사는 아파트를 놓아요.'],
   tower:['빌딩','빈 땅에 빌딩을 놓아요. 1층의 침수 여부는 땅 높이와 물높이로 살펴봐요.'],shop:['가게','사람들이 찾아올 가게를 놓아요.'],
-  tree:['나무','주변 한 칸에 그늘을 만들어요.'],shelter:['그늘 쉼터','주변 한 칸에 그늘을 만들어요.'],
+  tree:['나무','주변 한 칸에 그늘을 만들어요.'],shelter:['파라솔 그늘막','파라솔을 길 옆에 놓아 보세요. 이 칸과 상하좌우 한 칸에 그늘이 생겨요.'],
   garden:['빗물 정원','빈 땅이나 녹지에 놓아요. 같은 높이 또는 더 높은 이웃 칸에서 흘러온 빗물이 스며들어요.'],
   basin:['빗물 저류지','빈 땅이나 녹지에 놓아요. 저류지와 바로 이웃한 곳에서 흘러온 빗물을 잠시 모아요. 담을 수 있는 양은 한정돼요.'],
   seawall:['해안 둑','지도에서 해안 구간을 눌러 둑을 세워요. 세운 구간을 다시 누르면 둑을 거둬요.'],permeable:['물이 스미는 길','집중호우 때 빗물이 스며드는 길을 놓아요.'],
@@ -66,6 +66,57 @@ const replay=()=>{try{localStorage.setItem('safe-village-v1',JSON.stringify(stat
 if(migrating)replay();
 const tell=text=>{$('status').textContent=text;};
 const neighbors=Landscape.neighbors;
+const homeTypes = new Set(['home', 'apartment']);
+const workTypes = new Set(['shop', 'tower']);
+function livingPlaces(board) {
+  const places = {homes: 0, jobs: 0, schools: 0, clinics: 0};
+  terrain.forEach((height, i) => {
+    if (height < 0) return;
+    const type = board[i];
+    if (homeTypes.has(type)) places.homes++;
+    if (workTypes.has(type)) places.jobs++;
+    if (type === 'school') places.schools++;
+    if (type === 'clinic') places.clinics++;
+  });
+  return places;
+}
+function missionTarget() {
+  const target = livingPlaces(baseline);
+  // The earliest saved layout had two homes and no workplace.
+  target.jobs = Math.max(1, target.jobs);
+  return target;
+}
+function missionCounts(places, target) {
+  return '집·아파트 ' + places.homes + '/' + target.homes + '곳 · 가게·빌딩 ' +
+    places.jobs + '/' + target.jobs + '곳 · 학교 ' + places.schools + '/1곳 · 병원 ' + places.clinics + '/1곳';
+}
+function mission(result, target) {
+  const places = result.places;
+  const missing = [];
+  if (places.homes < target.homes) missing.push('집이나 아파트 ' + (target.homes - places.homes) + '곳');
+  if (places.jobs < target.jobs) missing.push('가게나 빌딩 ' + (target.jobs - places.jobs) + '곳');
+  if (!places.schools) missing.push('학교 1곳');
+  if (!places.clinics) missing.push('병원 1곳');
+  if (missing.length) return {state:'incomplete', title:'생활 공간을 더 마련해요', hint:missing.join(', ') + '을 더 놓고 다시 시험해 보세요.'};
+  const hot = result.mode === 'heat';
+  const needs = [];
+  if (result.atRisk) needs.push(hot ? '그늘 없는 건물 ' + result.atRisk + '곳 주변에 나무나 쉼터를 놓아 보세요.' : '물에 잠긴 건물 ' + result.atRisk + '곳을 보호하거나 옮겨 보세요.');
+  if (!result.connected) needs.push(hot ? '학교에서 병원까지 그늘이 이어지는 길을 만들어 보세요.' : '학교에서 병원까지 물에 잠기지 않는 길을 이어 보세요.');
+  if (needs.length) return {state:'working', title:'안전 설계에 도전 중', hint:needs.join(' ')};
+  return {state:'complete', title:'미션 성공', hint:hot ? '모든 건물에 그늘이 있고, 학교에서 병원까지 그늘 길로 다닐 수 있어요.' : '모든 건물이 물 밖에 있고, 학교에서 병원까지 안전하게 갈 수 있어요.'};
+}
+function showMission(node, result, target, label) {
+  const verdict = mission(result, target);
+  node.dataset.state = verdict.state;
+  const title = document.createElement('h3');
+  const hint = document.createElement('p');
+  const counts = document.createElement('p');
+  title.textContent = label + ' · ' + verdict.title;
+  hint.textContent = verdict.hint;
+  counts.className = 'living-counts';
+  counts.textContent = missionCounts(result.places, target);
+  node.replaceChildren(title, hint, counts);
+}
 function simulate(placed,hazard=state.hazard,severity=state.severity){
   // Compare inventions using their chosen classroom function. The map retains the original model.
   const board={...placed};
@@ -79,18 +130,22 @@ function simulate(placed,hazard=state.hazard,severity=state.severity){
       if(!shaded && (severity>1 || routes.has(i) || buildings[board[i]])) hot.add(i);
     }
   }
-  const safe=i=>!water.has(i);
+  const danger=hazard==='heat'?hot:water;
+  const safe=i=>!danger.has(i);
   const school=land.find(i=>board[i]==='school'), clinic=land.find(i=>board[i]==='clinic');
   function connected(start,end){
     if(start===undefined||end===undefined||!safe(start)||!safe(end)) return false;
-    const pending=[start], seen=new Set(pending);
+    const pending=neighbors(start).filter(i=>routes.has(i)&&safe(i));
+    const seen=new Set(pending);
     for(let j=0;j<pending.length;j++) for(const i of neighbors(pending[j])) {
       if(i===end)return true;
       if(!seen.has(i)&&routes.has(i)&&safe(i)){seen.add(i);pending.push(i);}
     }
     return false;
   }
-  return {...flooding,heldDesigns:[...new Set([...flooding.held].map(i=>Inventions.catalog.get(placed[i])?.name).filter(Boolean))],hot,mode:hazard,strength:severity,schoolWet:water.has(school),clinicWet:water.has(clinic),buildings:land.filter(i=>buildings[board[i]]&&water.has(i)).length,
+  const townBuildings=land.filter(i=>Object.hasOwn(buildings,board[i]));
+  return {...flooding,places:livingPlaces(placed),totalBuildings:townBuildings.length,
+    atRisk:townBuildings.filter(i=>danger.has(i)).length,heldDesigns:[...new Set([...flooding.held].map(i=>Inventions.catalog.get(placed[i])?.name).filter(Boolean))],hot,mode:hazard,strength:severity,schoolWet:water.has(school),clinicWet:water.has(clinic),buildings:townBuildings.filter(i=>water.has(i)).length,
     hotRoads:[...routes].filter(i=>hot.has(i)).length, shadedRoads:[...routes].filter(i=>!hot.has(i)).length,
     broken:[...routes].filter(i=>water.has(i)).length, connected:connected(school,clinic)};
 }
@@ -99,7 +154,7 @@ function summary(r) {
     ? '그늘 없는 길 '+r.hotRoads+'칸 · 그늘 있는 길 '+r.shadedRoads+'칸'
     : '침수 건물 '+r.buildings+'곳 · 잠긴 길 '+r.broken+'칸';
 }
-function pathSummary(r){return '학교–병원 길 '+(r.connected?'이어짐':'끊김');}
+function pathSummary(r){return (r.mode==='heat'?'학교–병원 그늘길 ':'학교–병원 안전한 길 ')+(r.connected?'이어짐':'끊김');}
 function coastalObservation(r){
   const names=areas=>[...areas].map(k=>Landscape.coastNames[k]).join('·');
   const open=[...r.intakes].filter(k=>!r.overtopped.has(k));
@@ -163,11 +218,15 @@ function drawMap(){
   $('compass').style.transform='rotate('+(-90-camera.yaw*180/Math.PI)+'deg)';
   const i=selected>=0?selected:inspected,tag=$('placeTag');tag.hidden=true;
   if(i>=0&&terrain[i]>=0){
-    const type=board[i],heights={tower:2.45,apartment:1.5,clinic:.83,school:.88,home:.60,tree:.70,shelter:.54};
+    const type=board[i],heights={tower:2.45,apartment:1.5,clinic:.83,school:.88,home:.60,tree:.70,shelter:.69};
     const [px,py]=CityEngine.project(i%size+.5,Math.max(CoastalCity.groundHeight(terrain[i])+(heightOnly?.10:(heights[type]||.18)),heightOnly?0:(effects?.groundWater.get(i)||0)),Math.floor(i/size)+.5,basis);
     const x=px/dpr,y=py/dpr;
     if(x>27&&x<rect.width-27&&y>30&&y<rect.height-24){
-      const detail=effects&&!heightOnly?(effects.water.has(i)?' · 침수':effects.groundWater.has(i)?' · 길 위 통행 가능':''):'';
+      let detail='';
+      if(effects&&!heightOnly){
+        if(effects.mode==='heat')detail=effects.hot.has(i)?' · 그늘 없음':' · 그늘 있음';
+        else detail=effects.water.has(i)?' · 침수':effects.groundWater.has(i)?' · 길 위 통행 가능':' · 물 밖';
+      }
       tag.textContent=[(selected>=0?'옮길 ':'')+(kinds[type]?.[0]||'빈 땅'),Landscape.bands[terrain[i]].name].filter(Boolean).join(' · ')+detail;
       tag.style.left=x+'px';tag.style.top=y+'px';tag.hidden=false;
     }
@@ -203,7 +262,11 @@ function update(){
   }
   for(const node of document.querySelectorAll('[data-tool]'))node.setAttribute('aria-pressed',node.dataset.tool===tool);
   for(const node of document.querySelectorAll('[data-group]'))node.setAttribute('aria-pressed',node.dataset.group===group);
+  const target=missionTarget();
   if(step==='design'){
+    const places=livingPlaces(state.board);
+    $('designGoal').textContent='집과 일터를 아래 목표 수만큼 마련해요. '+(state.hazard==='heat'?'모든 건물에 그늘을 만들고 학교와 병원을 그늘길로 이어요.':'모든 건물을 침수에서 지키고 학교와 병원을 안전한 길로 이어요.');
+    $('livingCounts').textContent=missionCounts(places,target);
     const open=terrain.filter((h,i)=>h>=0&&!state.board[i]).length;
     $('freePlots').textContent='빈 땅 '+open+'칸 · 시설을 고르고 놓을 곳을 눌러요.';
   }
@@ -220,7 +283,9 @@ function update(){
   $('toolHint').textContent=selected>=0?(kinds[state.board[selected]][0]+' 선택 · 옮길 빈 땅을 눌러요. 같은 시설을 다시 누르면 선택이 풀려요.'):kinds[tool][1];
   if(heightOnly)$('toolHint').textContent='땅을 눌러 높이를 확인해요. 시설을 놓으려면 마을 지도로 돌아가요.';
   if(step==='test'){
-    const current=simulate(visibleBoard());
+    const original=simulate(baseline), designed=simulate(state.board);
+    const current=side==='before'?original:designed;
+    showMission($('testMission'),current,target,side==='before'?'설계 전':'설계 후');
     const observations={
       flood:'비가 땅에 스며들거나 저류지에 모이면 주변의 침수가 줄어들 수 있어요.',
       sea:coastalObservation(current),
@@ -230,11 +295,11 @@ function update(){
     $('modelNote').textContent=state.hazard==='sea'
       ? '평균 해수면이 달라졌을 때 한 차례 밀물 동안 들어오는 바닷물을 같은 시간만큼 비교하는 수업용 모형이에요.'
       : '수업용 모형이에요. 실제 침수 범위와 기온은 지역의 조건에 따라 달라져요.';
-    $('result').replaceChildren(...[['설계 전',simulate(baseline)],['설계 후',simulate(state.board)]].map(([name,r])=>{
+    $('result').replaceChildren(...[['설계 전',original],['설계 후',designed]].map(([name,r])=>{
       const p=document.createElement('p'),strong=document.createElement('b');strong.textContent=name;
-      p.append(strong,document.createElement('br'),summary(r),document.createElement('br'),pathSummary(r));
+      p.append(strong,document.createElement('br'),'안전한 건물 '+(r.totalBuildings-r.atRisk)+' / '+r.totalBuildings+'곳',document.createElement('br'),summary(r),document.createElement('br'),pathSummary(r));
       if(r.mode!=='heat')p.append(document.createElement('br'),'땅에 물이 찬 곳 '+r.groundWater.size+'칸');
-      if(r.mode==='sea')p.append(document.createElement('br'),'학교 '+(r.schoolWet?'잠김':'물 밖')+' · 병원 '+(r.clinicWet?'잠김':'물 밖'));
+      if(r.mode==='sea')p.append(document.createElement('br'),'학교 '+(!r.places.schools?'없음':r.schoolWet?'잠김':'물 밖')+' · 병원 '+(!r.places.clinics?'없음':r.clinicWet?'잠김':'물 밖'));
       if(r.mode==='flood'&&r.held.size){
         const names=r.heldDesigns.length?' · '+r.heldDesigns.join(', '):'';
         p.append(document.createElement('br'),'빗물을 모은 시설 '+r.held.size+'곳'+names);
@@ -242,6 +307,7 @@ function update(){
       return p;
     }));
   }
+  if(step==='export')showMission($('exportMission'),simulate(state.board),target,'설계 후');
   queueDraw();
 }
 function openStep(next){
@@ -271,6 +337,14 @@ $('design').addEventListener('click',event=>{
   else return;
   selected=inspected=-1;tell('');update();
 });
+$('inspectFacility').onclick=()=>{
+  cancelGesture();
+  const plot=selected>=0?selected:inspected;
+  const board=visibleBoard(), current=plot>=0?board[plot]:null;
+  const choices=['school','home','shelter','seawall','clinic','apartment','tower','shop','tree','garden','basin','road','raised','permeable',...Inventions.catalog.keys()];
+  const type=choices.includes(current)?current:choices.includes(tool)?tool:'school';
+  FacilityInspector.open(choices,kinds,type,current===type?plot:2);
+};
 $('heightMap').onclick=()=>{cancelGesture();heightOnly=!heightOnly;selected=inspected=-1;tell('');update();};
 $('designHazard').onchange=()=>{
   cancelGesture();
@@ -488,9 +562,10 @@ $('png').onclick=()=>{
     c.drawImage(panel,x,176);
     line(c,label,x,161);
     line(c,summary(result),x,725,27,720);
-    line(c,pathSummary(result),x,762,24,720);
+    line(c,pathSummary(result)+' · '+mission(result,missionTarget()).title,x,762,24,720);
+    line(c,missionCounts(result.places,missionTarget()),x,792,21,720);
   });
-  if(state.note.trim())wrap(c,state.note.trim(),50,805,1495);
+  if(state.note.trim())wrap(c,state.note.trim(),50,827,1495);
   line(c,'초등 과학 · 수업용 모형',50,877,18);
   out.toBlob(blob=>{if(blob){download(blob,'설계전후.png');tell('비교 이미지를 저장했어요.');}else tell('이미지를 저장하지 못했어요. 다시 시도해 주세요.');},'image/png');
 };
@@ -499,6 +574,7 @@ $('video').onclick=async()=>{
   const out=makeCanvas(1280,720), panel=makeCanvas(1280,610), c=out.getContext('2d');
   const board={...state.board}, result=simulate(board), hazard=hazards[state.hazard], strength=['','낮음','보통','높음'][state.severity];
   const title=state.title.trim()||'기후 안심 마을', startAngle=camera.yaw;
+  const verdict=mission(result,missionTarget());
   const scenes=[CoastalCity.scene(board,terrain,null),CoastalCity.scene(board,terrain,result)];
   busy=true;$('video').disabled=true;
   try {
@@ -510,7 +586,7 @@ $('video').onclick=async()=>{
       c.drawImage(panel,0,78);
       line(c,title,32,51,38,690);
       line(c,tested?hazard+' · '+strength:'설계한 마을',770,51,28,470);
-      line(c,tested?summary(result)+' · '+pathSummary(result):'마을을 한 바퀴 돌며 배치를 살펴봐요.',32,704,24,1200);
+      line(c,tested?verdict.title+' · '+summary(result)+' · '+pathSummary(result):'마을을 한 바퀴 돌며 배치를 살펴봐요.',32,704,24,1200);
     }
     const blob=await OrbitMovie.create(out,render,progress=>tell('3D 영상 만드는 중 '+Math.round(progress*100)+'% · 이 화면을 열어 두세요.'));
     if(!blob.size)throw new Error('Empty recording');
