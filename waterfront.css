@@ -1,0 +1,104 @@
+/* The lesson uses the same harbour colours on the map and in the activity panels. */
+:root{
+  --navy:#10394f;--marine:#106879;--ink:#193f4c;--border:#bfcfd0;--soft:#edf5f4;
+  font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:#e8f1f2;
+}
+body{min-height:100dvh;background:linear-gradient(145deg,#f4f9f7,#e3eef0 80%)}
+button,input,textarea,select{font-family:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #dd861d;outline-offset:3px}
+button:hover:not(:disabled){border-color:#317e87}
+.harbor{--gutter:clamp(22px,5.5vw,100px);padding-bottom:max(3.8vh,env(safe-area-inset-bottom));row-gap:10px}
+.harbor-view{object-position:61% 55%}
+.harbor-shade{background:linear-gradient(0deg,#05384ef5 0%,#063c5340 19%,transparent 39%),linear-gradient(90deg,#082f47e8 0%,#0a3852c9 21%,#123b4e49 45%,transparent 65%)}
+.harbor-intro{padding-block:clamp(26px,5vh,65px);max-width:min(51vw,780px)}
+.course-label{font-size:clamp(.9rem,1.15vw,1.16rem);color:#d9ffff;letter-spacing:.06em}
+.course-label::before{width:28px;height:3px;background:#74ebd6;box-shadow:none}
+.harbor h2{margin:.24em 0 .22em;color:white;letter-spacing:-.075em;text-shadow:0 .05em .15em #052e4145}
+.harbor h2 em{color:#ffe19a}
+.harbor-brief{font-weight:650;color:#fff;line-height:1.55;text-shadow:0 1px 5px #082f48}
+.harbor-actions button{min-height:49px;border-radius:13px;padding:.78em 1.5em}
+.harbor-start{background:#ffc553;color:#1f3440;border:1px solid #ffe4a0;box-shadow:0 3px #ba7921,0 6px 18px #0c30484d}
+.harbor-help{background:#123d52eb;border:1px solid #b0d3d6bc;color:white}
+.harbor-route{gap:clamp(14px,2.4vw,43px);border:1px solid #b5ece94f;border-radius:19px;background:#07384eea;box-shadow:0 8px 27px #062a3f48;padding:10px clamp(14px,2.1vw,32px)}
+.harbor-route h3{color:#d7f5f0}.harbor-route ol{gap:4px}
+.harbor-route li+li{border-left-color:#89c8ca57}
+.harbor-route button{display:flex;align-items:flex-start;flex-direction:column;justify-content:center;min-height:62px;padding:5px 12%;gap:1px;font-size:clamp(1.05rem,1.45vw,1.46rem);line-height:1.34;text-shadow:none;white-space:nowrap}
+.harbor-route small{font-size:clamp(.76rem,.9vw,.93rem);font-weight:550;color:#bbddd9}
+#activityHeader{color:white;background:#10394f;border:0;border-bottom:3px solid #5ac4b3;min-height:64px;padding-block:6px}
+.brand{gap:10px}.brand h1{color:white;font-size:clamp(1.13rem,2vw,1.52rem);letter-spacing:-.06em}.brand small{color:#c4e7e4;letter-spacing:.025em}
+.city-mark{isolation:isolate;width:43px;height:43px;display:inline-flex;align-items:flex-end;justify-content:center;gap:2px;padding:8px 5px 12px;position:relative;border-radius:12px;background:#207185;box-shadow:inset 0 0 0 1px #a1d5d44d;overflow:hidden;flex:none}
+.city-mark i{width:6px;height:9px;display:block;background:#d7fff5;transform:skewY(-9deg)}
+.city-mark i:nth-child(2){height:18px;background:#ffcf76}.city-mark i:nth-child(3){height:13px;background:#90dfd5}
+.city-mark::after{content:"";width:24px;height:4px;position:absolute;bottom:5px;border-radius:50%;border-bottom:2px solid #9ce8e1;transform:rotate(-6deg)}
+#stepNav{background:#0c3044;border-color:#497080;border-radius:12px}
+#stepNav button{color:#dcf0ef;white-space:nowrap}#stepNav button.active{color:#113e4f;background:#a8ecdb;box-shadow:none}
+#activityLinks .guide-link{border-color:#77939c;background:#15485c;color:#fff}
+main:not(.is-home):not(.is-reading){max-width:none;gap:0;padding:0;grid-template-columns:minmax(0,1fr) clamp(310px,26vw,410px)}
+.stage{height:calc(100dvh - 64px);min-height:370px;border:0;border-radius:0;background:#31899d}
+aside{height:calc(100dvh - 64px);max-height:none;border:0;border-left:1px solid #aec4c8;border-radius:0;padding:clamp(15px,1.55vw,24px);background:#f9fcfc;box-shadow:-6px 0 22px #1a40530e;scrollbar-color:#9eb7be transparent;scrollbar-width:thin}
+.panel{gap:13px;word-break:keep-all;overflow-wrap:break-word}
+.panel>div:first-child:has(h2){padding-bottom:10px;border-bottom:2px solid #b6d8d8}
+.panel h2,.reading-heading h2,.guide-heading h2,.workshop-head h2{color:var(--navy);letter-spacing:-.06em}
+.panel h2{font-size:clamp(1.45rem,2vw,1.83rem)}
+.sub{color:#426570;font-size:.93rem}
+.overlay{background:#10394ff2;border-color:#9ad4d780;padding:7px 12px 7px 7px;box-shadow:0 3px 12px #10374634;border-radius:14px}
+.overlay .city-mark{width:33px;height:33px;padding:5px 3px 10px;border-radius:9px}.overlay .city-mark i{width:4px}.overlay .city-mark i:nth-child(2){height:14px}
+.overlay small{color:#bdebe5}.viewSelect,.legend,.camera,.heightToggle,.inspect-facility{background:#fafefdf5;color:#1c4653;border:1px solid #a1c7cd;border-radius:11px;box-shadow:0 2px 9px #17445533}
+.viewSelect select{color:#1c4653}
+.inspect-facility{top:73px}.heightToggle[aria-pressed=true]{color:#fff;background:#126d78}.camera button:hover{background:#d1eded}
+.legend{padding:7px 9px}
+.mission-card{background:#e8f5ef;border:1px solid #b9d9ce;border-left:5px solid #2b8b76;color:#204f47}
+#designMissionTitle{color:#215b51}
+#livingCounts{color:#1c5960;font-size:.86rem}
+.tabs{border:0;background:#e1edee;border-radius:11px;padding:3px;gap:1px}
+.tabs button{color:#375b66;border:0;min-height:42px;border-radius:8px}
+.tabs button[aria-pressed=true]{color:white;background:#155d70}
+#palette{gap:7px}#palette .tile{background:#edf5f5;border-color:#c1d5d8;border-radius:12px;color:#244a58}
+#palette .tile[aria-pressed=true]{outline:2px solid #19788a;background:#d2eeea}
+#toolHint,#testObservation,.guide-touch{background:#e8f4f6;color:#2f5968;border:1px solid #bdd8dc}
+#openWorkshop,#myCatalog{border-color:#7db3b4;background:#d8eeeb;color:#185561}
+.tools [aria-pressed=true],#saveIdea,.downloads button,#useCase{color:white;border:1px solid #0d6175;background:#116578;box-shadow:0 2px 0 #094457}
+#export .downloads button+button{color:#173d4a;background:#ffda8f;border-color:#dcad58;box-shadow:0 2px 0 #c69846}
+#reading{--tone:#8b451e;--tint:#ffedc8;--edge:#e2bd80}
+#reading[data-topic=flood]{--tone:#215f82;--tint:#d5edf6;--edge:#99c8d8}
+#reading[data-topic=sea]{--tone:#196758;--tint:#d4eee3;--edge:#a4d0bf}
+main.is-reading{max-width:1200px}
+#readingTopics,.case-shelf,.reading-sheet{background:#fdfefe;border-color:#bfd3d6}
+.case-shelf,.reading-sheet{box-shadow:0 5px 20px #133e4d0f}
+#caseChoices button{color:var(--ink);background:#f6fafa;border-color:#cadcdd}
+#caseChoices button[aria-pressed=true]{background:var(--tint)}
+.case-think{background:#edf5f5}
+dialog#lessonGuide,dialog#facilityDialog,dialog#workshop{background:#f8fcfb;border:1px solid #91b7ba;box-shadow:0 18px 55px #113a4d45;border-radius:18px;color:var(--ink)}
+.guide-heading,#workshop .workshop-head,#facilityDialog .guide-heading{background:#dceeed;border-bottom:1px solid #b2d0d1}
+.guide-steps li::before{background:#176675;color:white;border:0}
+@media(max-aspect-ratio:1/1){
+  .harbor-view{object-position:69% center}.harbor-shade{background:linear-gradient(0deg,#07384ff7 0%,#0b3446ce 31%,#123f5299 50%,transparent 78%)}
+  .harbor-intro{max-width:100%;padding-bottom:18px}.harbor-route{gap:4px}
+}
+@media(max-width:780px){
+  #activityHeader{min-height:58px}.brand .city-mark{width:37px;height:37px}
+  main:not(.is-home):not(.is-reading){grid-template-columns:minmax(0,1fr) 294px}
+  .harbor-route button{padding-inline:9px}
+}
+@media(max-width:740px){
+  main:not(.is-home):not(.is-reading){display:flex;flex-direction:column}
+  .stage,aside{width:100%}.stage{height:55dvh;min-height:330px}
+  aside{height:auto;max-height:none;padding:16px;border-left:0;border-top:1px solid #bad0d1;overflow:visible}
+  .inspect-facility{top:65px}
+}
+@media(max-width:580px){
+  .harbor-route{border-radius:14px;padding:7px 12px}.harbor-route ol{gap:0 8px}
+  .harbor-route button{min-height:43px;padding:3px 6px;gap:0;font-size:1rem}
+  .harbor-route small{font-size:.74rem}.harbor{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .brand h1{font-size:1.11rem}
+}
+@media(max-height:550px) and (min-aspect-ratio:1/1){
+  .harbor-intro{padding-block:8px}.harbor-route button{min-height:43px}.harbor-route{padding-block:4px}
+}
+@media (min-width:741px) and (max-width:1000px) and (orientation:portrait){
+  main:not(.is-home):not(.is-reading){display:flex;flex-direction:column}
+  .stage{width:100%;height:51dvh;min-height:375px}
+  body:has(#activityLinks:not([hidden])) aside{max-height:none}
+  aside{width:100%;height:auto;border-left:0;border-top:1px solid #b5ced0;padding:18px 5vw;overflow:visible}
+  .palette.safety{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

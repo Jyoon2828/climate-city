@@ -15,8 +15,24 @@ const VillageView = (() => {
     const common = {vertexColors:true, side:THREE.DoubleSide, shadowSide:THREE.DoubleSide};
     material = [
       new THREE.MeshLambertMaterial(common),
-      new THREE.MeshPhongMaterial({...common, shininess:34, specular:0x435653})
+      new THREE.MeshPhongMaterial({...common, shininess:38, specular:0x577887}),
+      new THREE.MeshPhongMaterial({...common, shininess:51, specular:0x386d79})
     ];
+    material[2].onBeforeCompile = shader => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 waterPosition;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nwaterPosition = position.xz;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 waterPosition;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          float shoal = clamp(1.22 - length(waterPosition - vec2(${(Landscape.size / 2).toFixed(1)})) / ${Landscape.size}.0, 0.0, 1.0);
+          float glint = sin(dot(waterPosition,vec2(.86,.44))) + sin(dot(waterPosition,vec2(-.27,1.52)));
+          diffuseColor.rgb = mix(vec3(.008,.125,.254),vec3(.091,.481,.494),clamp(shoal + glint*.024,0.0,1.0));
+          diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.22,.60,.57),vColor.r);
+          float crest = sin(dot(waterPosition,vec2(2.53,26.0))+glint*.91);
+          float ripple = max(0.0,crest-.79)*max(0.0,glint+.22);
+          diffuseColor.rgb += vec3(.032,.048,.042)*ripple;`);
+    };
     model = new THREE.Mesh(new THREE.BufferGeometry(), material);
     model.castShadow = model.receiveShadow = true;
     scene.add(model, new THREE.HemisphereLight(0xfffaf1, 0xc3d6cc, 2.25));
@@ -43,29 +59,33 @@ const VillageView = (() => {
     const cached = slots.get(slot);
     if (cached?.source === mesh) return cached.geometry;
     const geometry = new THREE.BufferGeometry();
-    // Partition flat triangles into two contiguous draw calls. No 32-bit element
-    // indices or material switches per window are needed on mobile devices.
-    const isGlazed = i => mesh.surface[i] === 1 || mesh.surface[i] === 3;
-    let matteVertices = 0;
-    for (let v = 0; v < mesh.surface.length; v += 3) if (!isGlazed(v)) matteVertices += 3;
+    // A single buffer holds matte surfaces, windows and the coastal water.
+    const groupAt = v => mesh.surface[v] === 1 ? 2 : mesh.surface[v] === 3 ? 1 : 0;
+    const counts = [0,0,0];
+    for (let v = 0; v < mesh.surface.length; v += 3) counts[groupAt(v)] += 3;
+    const starts = [0,counts[0],counts[0]+counts[1]];
+    const cursors = [...starts];
     const position = new Float32Array(mesh.coords.length);
     const colors = new Float32Array(mesh.color.length);
     const tint = new THREE.Color();
-    let matte = 0, polished = matteVertices;
     for (let v = 0; v < mesh.surface.length; v += 3) {
-      let start;
-      if (isGlazed(v)) { start = polished; polished += 3; }
-      else { start = matte; matte += 3; }
+      const group = groupAt(v), start = cursors[group];
+      cursors[group] += 3;
       const i = v*3, j = start*3;
       for (let c = 0; c < 9; c++) position[j+c] = mesh.coords[i+c];
       tint.setRGB(mesh.color[i], mesh.color[i+1], mesh.color[i+2], THREE.SRGBColorSpace);
-      for (let k = j; k < j+9; k += 3) tint.toArray(colors,k);
+      for (let k = 0; k < 9; k += 3) {
+        tint.toArray(colors,j+k);
+        if(group===2)colors[j+k]=mesh.color[i+k];
+      }
     }
-    if (matteVertices) geometry.addGroup(0, matteVertices, 0);
-    if (polished > matteVertices) geometry.addGroup(matteVertices, polished-matteVertices, 1);
+    counts.forEach((count, group) => { if (count) geometry.addGroup(starts[group],count,group); });
     geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geometry.computeVertexNormals();
+    // Small changes in sampled water level should read as one reflective surface.
+    const normals=geometry.getAttribute('normal');
+    for(let v=starts[2];v<starts[2]+counts[2];v++)normals.setXYZ(v,0,1,0);
     cached?.geometry.dispose();
     slots.set(slot, {source: mesh, geometry});
     return geometry;

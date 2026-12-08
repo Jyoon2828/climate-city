@@ -23,6 +23,12 @@ const CityEngine = (() => {
       this.coords.push(...a,...b,...c);this.ids.push(this.owner);
       for(let i=0;i<3;i++){this.color.push(...col);this.light.push(shade);this.surface.push(mat);}
     }
+    // Water vertices carry a shoreline tint in the red channel. Open sea is zero.
+    waterTriangle(a,b,c){
+      const start=this.color.length;
+      this.tri(a.slice(0,3),b.slice(0,3),c.slice(0,3),'#008ca4',1);
+      this.color[start]=a[3];this.color[start+3]=b[3];this.color[start+6]=c[3];
+    }
     quad(a,b,c,d,col,m=0){this.tri(a,b,c,col,m);this.tri(a,c,d,col,m);}
     box(x,y,z,w,h,d,col,top=col,mat=0){
       const X=x+w,Y=y+h,Z=z+d;
@@ -79,6 +85,7 @@ const CityEngine = (() => {
     }
     mesh.shadowPixels=depths;return depths;
   }
+  const swells=Array.from({length:256},(_,i)=>Math.sin(i*Math.PI/128));
   function software(mesh,camera,target,icon){
     const ratio=Math.min(1,1120/target.width),w=Math.round(target.width*ratio),h=Math.round(target.height*ratio);
     if(scratch.width!==w)scratch.width=w;if(scratch.height!==h)scratch.height=h;
@@ -87,7 +94,10 @@ const CityEngine = (() => {
     const inspect=icon==='inspect',center=inspect?.5:mapCenter,width=inspect?3.5:shadowWidth,bias=inspect?.014:.075;
     const b=basis(camera,w,h),p=mesh.coords,shadows=icon===true?null:shadowsFor(mesh,center,width);
     const pack=(r,g,b)=> (255<<24)|(Math.min(255,b)<<16)|(Math.min(255,g)<<8)|Math.min(255,r);
-    const waters=Array.from({length:64},(_,i)=>{const t=i/63;return pack(47+63*t,126+59*t,156+35*t);});
+    const waters=Array.from({length:64},(_,i)=>{const t=i/63;return pack(22+67*t,105+90*t,151+45*t);});
+    const shoreColors=Array.from({length:64},(_,i)=>{
+      const t=i/63;return pack(82+52*t,169+44*t,178+20*t);
+    });
     const X=new Float64Array(3),Y=new Float64Array(3),Z=new Float64Array(3);
     for(let t=0;t<mesh.ids.length;t++){
       const j=t*9;
@@ -102,6 +112,7 @@ const CityEngine = (() => {
       const lit=pack(red,green,blue),shade=pack(red*.69,green*.75,blue*.80);
       const ax=p[j],ay=p[j+1],az=p[j+2],dx1=p[j+3]-ax,dy1=p[j+4]-ay,dz1=p[j+5]-az,dx2=p[j+6]-ax,dy2=p[j+7]-ay,dz2=p[j+8]-az;
       const water=mesh.surface[t*3]===1,invu=vy/det,invv=-uy/det;
+      const tintA=col[j],tintB=col[j+3]-tintA,tintC=col[j+6]-tintA;
       for(let y=minY;y<=maxY;y++){
         const dy=y+.5-Y[0],dx=minX+.5-X[0];
         let u=(dx*vy-dy*vx)/det,v=(ux*dy-uy*dx)/det;
@@ -113,7 +124,16 @@ const CityEngine = (() => {
           let pixel=lit;
           if(water){
             const coast=Math.max(0,Math.min(1,1.12-Math.sqrt(((wx-mapCenter)*(wx-mapCenter)+(wz-mapCenter)*(wz-mapCenter))/(Landscape.size*Landscape.size))+.10));
-            pixel=waters[Math.min(63,Math.floor((coast*.96+.03)*63))];
+            const swell=swells[(Math.floor(wx*35+wz*18))&255]+swells[(Math.floor(wz*62-wx*11))&255];
+            const crest=swells[Math.floor(wz*1060+wx*103+swell*37)&255];
+            const ripple=Math.max(0,crest-.79)*Math.max(0,swell+.22)*11;
+            const tone=Math.max(0,Math.min(63,Math.floor(coast*58+2+swell*1.5+ripple)));
+            pixel=waters[tone];
+            const tint=tintA+u*tintB+v*tintC;
+            if(tint>.001){
+              const shore=shoreColors[tone];
+              pixel=pack((pixel&255)*(1-tint)+(shore&255)*tint,((pixel>>8)&255)*(1-tint)+((shore>>8)&255)*tint,((pixel>>16)&255)*(1-tint)+((shore>>16)&255)*tint);
+            }
           }
           if(shadows){
             const sx=((.5+(wx+wz-2*center)*.707107/width)*mapSize)|0;
@@ -135,14 +155,22 @@ const CityEngine = (() => {
     target.getContext('2d').drawImage(src,0,0,target.width,target.height);return b;
   }
   function pick(mesh,b,x,y){
-    let answer=-1,nearest=-Infinity;const p=mesh.coords;
+    let answer=-1,nearest=-Infinity;
+    const p=mesh.coords,X=new Float64Array(3),Y=new Float64Array(3),Z=new Float64Array(3);
     for(let i=0;i<mesh.ids.length;i++){
-      const j=i*9, A=project(p[j],p[j+1],p[j+2],b),B=project(p[j+3],p[j+4],p[j+5],b),C=project(p[j+6],p[j+7],p[j+8],b);
-      const ux=B[0]-A[0],uy=B[1]-A[1],vx=C[0]-A[0],vy=C[1]-A[1],det=ux*vy-uy*vx;
+      for(let k=0;k<3;k++){
+        const j=i*9+k*3,dx=p[j]-b.c[0],dy=p[j+1]-b.c[1],dz=p[j+2]-b.c[2];
+        X[k]=b.w/2+b.scale*(dx*b.r[0]+dz*b.r[2]);
+        Y[k]=b.h/2-b.scale*(dx*b.u[0]+dy*b.u[1]+dz*b.u[2]);
+        Z[k]=dx*b.v[0]+dy*b.v[1]+dz*b.v[2];
+      }
+      if(x<Math.min(X[0],X[1],X[2])||x>Math.max(X[0],X[1],X[2])||
+         y<Math.min(Y[0],Y[1],Y[2])||y>Math.max(Y[0],Y[1],Y[2]))continue;
+      const ux=X[1]-X[0],uy=Y[1]-Y[0],vx=X[2]-X[0],vy=Y[2]-Y[0],det=ux*vy-uy*vx;
       if(Math.abs(det)<.0001)continue;
-      const dx=x-A[0],dy=y-A[1],u=(dx*vy-dy*vx)/det,v=(ux*dy-uy*dx)/det;
+      const dx=x-X[0],dy=y-Y[0],u=(dx*vy-dy*vx)/det,v=(ux*dy-uy*dx)/det;
       if(u<0||v<0||u+v>1)continue;
-      const d=A[2]+u*(B[2]-A[2])+v*(C[2]-A[2]);
+      const d=Z[0]+u*(Z[1]-Z[0])+v*(Z[2]-Z[0]);
       if(d>=nearest){nearest=d;answer=mesh.ids[i];}
     }
     return answer;

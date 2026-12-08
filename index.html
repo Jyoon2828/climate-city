@@ -1,38 +1,57 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f3e2"><title>기후 안심 마을 설계소</title><link rel="stylesheet" href="style.css"><script src="landscape.js" defer></script><script src="vendor/three-r160.min.js" defer></script><script src="village-view.js" defer></script><script src="engine.js" defer></script><script src="inventions.js" defer></script><script src="city.js" defer></script><script src="movie.js" defer></script><link rel="stylesheet" href="reading.css"><script src="reading-art.js" defer></script><script src="reading.js" defer></script><link rel="stylesheet" href="workshop.css"><script src="workshop.js" defer></script><link rel="stylesheet" href="welcome.css"><link rel="stylesheet" href="notebook.css"><script src="model-inspector.js" defer></script><script src="app.js" defer></script></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10445d"><title>기후 안심 마을 설계소</title><link rel="stylesheet" href="style.css"><script src="landscape.js" defer></script><script src="vendor/three-r160.min.js" defer></script><script src="village-view.js" defer></script><script src="engine.js" defer></script><script src="inventions.js" defer></script><script src="city.js" defer></script><script src="movie.js" defer></script><link rel="stylesheet" href="reading.css"><script src="reading-art.js" defer></script><script src="reading.js" defer></script><link rel="stylesheet" href="workshop.css"><script src="workshop.js" defer></script><link rel="stylesheet" href="welcome.css"><link rel="stylesheet" href="waterfront.css"><script src="model-inspector.js" defer></script><link rel="stylesheet" href="inquiry.css"><script src="inquiry.js" defer></script><script src="app.js" defer></script></head>
 <body>
 <header id="activityHeader" hidden>
-  <div class="brand"><img class="brand-icon" src="sticker-design.webp" width="48" height="48" alt=""><div><small>초등 과학 · 기후변화</small><h1>기후 안심 마을 설계소</h1></div></div>
+  <div class="brand"><span class="city-mark" aria-hidden="true"><i></i><i></i><i></i></span><div><small>초등 과학 · 기후변화</small><h1>기후 안심 마을 설계소</h1></div></div>
   <div id="activityLinks" hidden>
-    <nav id="stepNav" aria-label="활동 단계"><button data-step="home">첫 화면</button><button data-step="reading">사례 읽기</button><button data-step="design">마을 설계</button><button data-step="test">안전 시험</button><button data-step="export">발표 준비</button></nav>
+    <nav id="stepNav" aria-label="활동 단계"><button data-step="home">첫 화면</button><button data-step="reading">사례 읽기</button><button data-step="design">마을 설계</button><button data-step="test">안전 시험</button><button data-step="export">대비 계획서</button></nav>
     <button type="button" class="guide-link" data-open-guide>사용 방법</button>
   </div>
 </header>
 <main class="is-home">
   <section id="home" class="harbor" aria-labelledby="homeTitle">
-    <img class="harbor-view" src="harbor-day.webp" alt="푸른 바다를 따라 작은 집과 학교가 모여 있고, 낮은 해안에서 초록 언덕까지 마을이 이어져요." fetchpriority="high">
+    <img class="harbor-view" src="harbor-day.webp" alt="등대와 산책로가 있는 바닷가에서 학교와 집을 지나 언덕 위 옥상 정원 빌딩까지 이어지는 해안 도시." fetchpriority="high">
     <div class="harbor-shade" aria-hidden="true"></div>
     <div class="harbor-intro">
       <p class="course-label">4학년 과학 <span aria-hidden="true">·</span> 기후변화</p>
       <h2 id="homeTitle" tabindex="-1">기후 안심<br><em>마을 설계소</em></h2>
-      <p class="harbor-brief">그늘은 어디에 만들고, 빗물은 어디로 보낼까요?<br>폭염과 큰비, 해수면 상승에 대비하는 마을을 지어 봐요.</p>
+      <p class="harbor-brief">더운 날에도, 물이 차오를 때도<br>우리 마을 사람들은 학교까지 안전하게 갈 수 있을까요?</p>
       <div class="harbor-actions">
-        <button type="button" class="harbor-start" data-open-step="reading"><i aria-hidden="true"></i>수업 시작</button>
-        <button type="button" class="harbor-help" data-open-guide><i aria-hidden="true">?</i>사용 방법</button>
+        <button type="button" class="harbor-start" data-open-step="reading">수업 시작</button>
+        <button type="button" class="harbor-help" data-open-guide>사용 방법</button>
       </div>
     </div>
     <section class="harbor-route" aria-labelledby="routeTitle">
       <h3 id="routeTitle">수업 순서</h3>
       <ol>
-        <li><button type="button" data-open-step="reading"><span>01</span>사례 읽기</button></li>
-        <li><button type="button" data-open-step="design"><span>02</span>마을 설계</button></li>
-        <li><button type="button" data-open-step="test"><span>03</span>안전 시험</button></li>
-        <li><button type="button" data-open-step="export"><span>04</span>발표 준비</button></li>
+        <li><button type="button" data-open-step="reading"><small>어떤 대책이 있을까?</small>사례 읽기</button></li>
+        <li><button type="button" data-open-step="design"><small>어디에 놓을까?</small>마을 설계</button></li>
+        <li><button type="button" data-open-step="test"><small>무엇이 달라졌을까?</small>안전 시험</button></li>
+        <li><button type="button" data-open-step="export"><small>어떻게 설명할까?</small>대비 계획서</button></li>
       </ol>
     </section>
   </section>
   <section id="reading" aria-labelledby="readingTitle" hidden>
-    <div class="reading-heading"><div><h2 id="readingTitle">실제 마을은 어떻게 대비했을까?</h2><p>위험을 고르고, 사람들이 마을을 어떻게 바꾸었는지 읽어 보세요.</p></div>
+    <div class="reading-heading"><div><h2 id="readingTitle">기후위기가 내 마을에 닿기까지</h2><p>변화의 까닭을 찾고, 내가 지키고 싶은 사람을 떠올려 보세요.</p></div></div>
+    <nav class="study-tabs" id="readTabs" aria-label="탐구 읽기 순서"><button data-page="cause">원인 연결</button><button data-page="impact">피해 사례</button><button data-page="data">관측 그래프</button><button data-page="action">대비 사례</button></nav>
+    <section class="study-sheet" data-reading-page="cause">
+      <h3>지구가 더워지면 무엇이 달라질까요?</h3><p>카드를 빈자리에 끌어 놓으세요. 카드를 누른 뒤 빈자리를 눌러도 돼요.</p>
+      <div class="cause-work"><div id="causeBank" class="card-bank" aria-label="연결할 카드"></div>
+      <div id="causeSlots" aria-label="원인과 결과 연결 자리"></div></div><p id="causeFeedback" aria-live="polite"></p>
+      <label>내 생각<textarea id="causeThought" rows="2" maxlength="350" placeholder="내가 연결한 변화 하나를 골라, 왜 이어지는지 써 보세요."></textarea></label>
+      <div class="read-end"><a href="https://www.ipcc.ch/report/ar6/wg1/" target="_blank" rel="noopener">과학 자료 · IPCC 제6차 평가보고서</a><button data-next="impact">피해 사례 읽기</button></div>
+    </section>
+    <section class="study-sheet" data-reading-page="impact" hidden><h3>사람들의 하루에 어떤 일이 생겼을까요?</h3>
+      <div id="damageChoices" class="study-switch" aria-label="피해 사례 선택"></div><article id="damageStory" class="field-note"></article>
+      <label id="impactLabel">이 사람에게 무엇이 필요할까요?<textarea id="impactThought" rows="2" maxlength="350"></textarea></label>
+      <div class="read-end"><button data-next="data">관측 그래프 읽기</button></div>
+    </section>
+    <section class="study-sheet" data-reading-page="data" hidden><h3>숫자가 들려주는 변화</h3>
+      <div id="graphChoices" class="study-switch" aria-label="관측 그래프 선택"></div><figure id="realChart"></figure>
+      <label>무엇이 달라졌나요?<textarea id="graphThought" rows="2" maxlength="350" placeholder="그래프에서 값 두 개를 골라 단위와 함께 비교해 보세요."></textarea></label>
+      <div class="read-end"><button data-next="action">마을의 대비 사례 읽기</button></div>
+    </section>
+    <div data-reading-page="action" hidden><div class="reading-heading"><h3>실제 마을은 어떻게 대비했을까요?</h3>
       <div id="readingTopics" role="group" aria-label="읽을 기후 위험"><button type="button" data-topic="heat">폭염</button><button type="button" data-topic="flood">집중호우</button><button type="button" data-topic="sea">해수면 상승</button></div>
     </div>
     <div class="reading-spread">
@@ -43,11 +62,12 @@
           <div class="case-end"><a id="caseSource" target="_blank" rel="noopener noreferrer"></a><button id="useCase" type="button"></button></div></div>
       </article>
     </div>
+    </div>
   </section>
   <section hidden class="stage" aria-label="입체 마을">
     <canvas id="village" width="950" height="740" tabindex="0" aria-label="입체 마을 지도. 설계할 때 시설을 빈 땅으로 끌거나 시설과 빈 땅을 차례로 눌러 옮깁니다. 빈 곳을 끌거나 방향 키를 누르면 시점이 바뀝니다."></canvas>
-    <div class="overlay"><span class="sceneDot"></span><div><b id="scene">우리 모둠의 마을</b><small id="sceneState">설계 중</small></div></div>
-    <div class="viewSelect"><span id="compass" aria-hidden="true">➤</span><select id="view" aria-label="마을을 보는 방향"><option value="orbit">자유 시점</option><option value="front">앞에서</option><option value="right">오른쪽에서</option><option value="back">뒤에서</option><option value="left">왼쪽에서</option><option value="top">위에서</option></select></div>
+    <div class="overlay"><span class="city-mark" aria-hidden="true"><i></i><i></i><i></i></span><div><b id="scene">내가 설계한 마을</b><small id="sceneState">설계 중</small></div></div>
+    <div class="viewSelect"><span id="compass" aria-hidden="true">➤</span><select id="view" aria-label="마을을 보는 방향"><option value="orbit">자유 시점</option><option value="harbor">항구 광장</option><option value="downtown">도심 거리</option><option value="front">앞에서</option><option value="right">오른쪽에서</option><option value="back">뒤에서</option><option value="left">왼쪽에서</option><option value="top">위에서</option></select></div>
     <button id="heightMap" class="heightToggle" aria-pressed="false">땅 높이 지도</button>
     <button type="button" id="inspectFacility" class="inspect-facility" aria-haspopup="dialog">시설 크게 보기</button>
     <div id="coastControls" hidden aria-label="해안 둑 구간"></div>
@@ -68,10 +88,23 @@
     <div id="palette" class="palette"></div>
     <div class="tools"><button data-tool="look">둘러보기</button><button data-tool="move">옮기기</button><button data-tool="erase">지우기</button></div>
     <div class="hint" id="toolHint"></div>
+    <div id="gateControls" class="tools" role="group" aria-label="역류 방지문을 달 배수관" hidden></div>
     <button id="newCity" hidden>항구 도시 배치로 시작</button><div class="history"><button id="undo">↶ 되돌리기</button><button id="reset">처음 배치로</button></div>
   </div>
-  <div id="test" class="panel" hidden><div><h2>안전 시험</h2><p class="sub">같은 위험에서 설계 전과 후를 비교해요.</p></div><div class="fields"><label>기후 위험<select id="hazard"><option value="flood">집중호우</option><option value="sea">해수면 상승</option><option value="heat">폭염</option></select></label><label>위험 세기<select id="severity"><option value="1">낮음</option><option value="2">보통</option><option value="3">높음</option></select></label></div><div class="tools"><button id="before">설계 전</button><button id="after">설계 후</button></div><section id="testMission" class="mission-card" aria-live="polite"></section><div id="result" class="result"></div><p id="testObservation" class="hint"></p><small class="model" id="modelNote">수업용 모형이에요. 실제 침수 범위와 기온은 지역의 조건에 따라 달라져요.</small></div>
-  <div id="export" class="panel" hidden><div><h2>캔바 발표 준비</h2><p class="sub">마을을 어떻게 바꿨는지 소개해요.</p></div><section id="exportMission" class="mission-card"></section><label>모둠 또는 마을 이름<input id="title" maxlength="30" placeholder="예. 3모둠 햇살마을"></label><label>설계와 시험 결과<textarea id="note" maxlength="120" rows="3" placeholder="어디를 바꿨나요? 시험 결과는 어땠나요?"></textarea></label><div class="downloads"><button id="png">전·후 비교 이미지 저장</button><button id="video">360° 회전 영상 저장</button></div></div>
+  <div id="test" class="panel" hidden><div><h2>안전 시험</h2><p class="sub">같은 위험에서 설계 전과 후를 비교해요.</p></div><div class="fields"><label>기후 위험<select id="hazard"><option value="flood">집중호우</option><option value="sea">해수면 상승</option><option value="heat">폭염</option></select></label></div><label class="time-control">시간 속 내 마을 <output id="timeLabel"></output><input id="severity" type="range" aria-label="시험 시점과 위험 세기" aria-describedby="timeDisclaimer" min="1" max="3" step="1"><span class="time-ticks"><span>지금</span><span>2050년</span><span>2100년</span></span></label>
+    <p class="scenario-note" id="timeDisclaimer">실제 수치가 아닌 수업용 모형이에요. 세 시점에 위험을 낮음·보통·높음으로 가정해요. 해당 연도의 실제 날씨나 바닷물 높이를 예측한 값은 아니에요.</p>
+    <section class="journal-box"><h3>시험 전 예상</h3><label for="prediction">어느 곳이 안전하거나 위험할까요? 왜 그렇게 생각하나요?</label><textarea id="prediction" rows="2" maxlength="350"></textarea><button id="runTrial">예상을 남기고 시험하기</button><p id="trialMessage" role="status"></p></section>
+    <section id="revealed" class="journal-box" hidden><h3 tabindex="-1">시험 결과</h3><div class="tools"><button id="before">설계 전</button><button id="after">설계 후</button></div><section id="testMission" class="mission-card" aria-live="polite"></section><div id="result" class="result"></div><p id="testObservation" class="hint"></p><small class="model" id="modelNote">수업용 모형이에요. 실제 침수 범위와 기온은 지역의 조건에 따라 달라져요.</small>
+    <label>내 설명<textarea id="reason" rows="3" maxlength="420" placeholder="예상과 같거나 달랐던 곳은 어디인가요? 숫자나 지도에서 본 모습으로 설명해요."></textarea></label></section>
+    <section class="journal-box"><h3>세기별 한계 표</h3><p>같은 설계로 세기를 바꿔 보세요. 어느 조건부터 대책이 부족해지나요?</p><div id="limitTable"></div><button data-open-step="export">대비 계획서로</button></section></div>
+  <div id="export" class="panel" hidden><div><h2>나의 기후 대비 계획서</h2><p class="sub">마을을 어떻게 바꿨는지 소개해요.</p></div><section id="exportMission" class="mission-card"></section><label>내 마을 이름<input id="title" maxlength="30" placeholder="예. 바다별 마을"></label><label>계획의 기후 위험<select id="planHazard"><option value="heat">폭염</option><option value="flood">집중호우</option><option value="sea">해수면 상승</option></select></label>
+    <label>누구를, 어디에서 지킬까요?<textarea id="planPeople" rows="2" maxlength="350"></textarea></label>
+    <label>어떤 대비책을 어디에 놓았나요? 어떻게 도움이 되나요?<textarea id="planAction" rows="3" maxlength="420"></textarea></label>
+    <section class="journal-box"><h3>내 설계의 시험 근거</h3><div id="planEvidence"></div><button data-open-step="test">안전 시험으로</button></section>
+    <label>근거를 보고 내린 결론<textarea id="planClaim" rows="2" maxlength="420"></textarea></label>
+    <label>아직 남은 위험과 다음에 바꿀 점<textarea id="planNext" rows="2" maxlength="420"></textarea></label>
+    <label>마을 소개 한 줄<textarea id="note" rows="2" maxlength="120"></textarea></label>
+    <button id="printPlan">계획서 인쇄 · PDF 저장</button><div class="downloads"><button id="png">전·후 비교 이미지 저장</button><button id="video">360° 회전 영상 저장</button></div></div>
   <div id="status" role="status" aria-live="polite"></div>
   </aside>
 </main>
@@ -85,10 +118,10 @@
 <dialog id="lessonGuide" aria-labelledby="guideTitle">
   <div class="guide-heading"><h2 id="guideTitle">사용 방법</h2><form method="dialog"><button type="submit" autofocus>닫기</button></form></div>
   <ol class="guide-steps">
-    <li><h3>사례 읽기</h3><p>폭염, 집중호우, 해수면 상승 중 하나를 골라요. 실제 마을 이야기를 읽고 ‘대비해 설계하기’를 눌러요.</p></li>
-    <li><h3>마을 설계</h3><p>‘땅 높이 지도’로 낮은 곳과 높은 곳을 살펴봐요. ‘시설 크게 보기’에서는 건물과 파라솔을 돌려 볼 수 있어요. 화면에 나온 수만큼 집과 일터를 마련해요. 위험한 곳에 있는 건물은 더 안전한 땅으로 옮길 수 있어요. 새로운 아이디어는 ‘내 구조물 만들기’에서 모형으로 만들어요.</p></li>
-    <li><h3>안전 시험</h3><p>기후 위험과 세기를 고른 다음 ‘설계 전’과 ‘설계 후’를 번갈아 눌러요. 주민이 살 곳과 일터, 학교와 병원, 두 곳을 잇는 길이 모두 안전한지 확인해요.</p></li>
-    <li><h3>발표 준비</h3><p>마을 이름과 시험에서 발견한 점을 써요. 전·후 비교 이미지나 360° 회전 영상을 저장해 우리 모둠의 설계를 소개해요.</p></li>
+    <li><h3>사례 읽기</h3><p>원인 카드를 연결하고 내 생각을 써요. 피해 사례와 관측 그래프를 본 다음 대비 사례에서 ‘대비해 설계하기’를 눌러요.</p></li>
+    <li><h3>마을 설계</h3><p>‘자유 시점’에서 항구 광장이나 도심 거리를 골라 가까이 가 보세요. ‘땅 높이 지도’로 낮은 곳과 높은 곳도 살펴봐요. ‘시설 크게 보기’에서는 건물과 파라솔을 돌려 볼 수 있어요. 화면에 나온 수만큼 집과 일터를 마련해요. 위험한 곳에 있는 건물은 더 안전한 땅으로 옮길 수 있어요. 새로운 아이디어는 ‘내 구조물 만들기’에서 모형으로 만들어요.</p></li>
+    <li><h3>안전 시험</h3><p>기후 위험과 모형 속 시간을 고르고 먼저 예상해요. 시험 후 결과를 설명하고, 세기를 바꿔 내 대책의 한계를 찾아요. 주민이 살 곳과 일터, 학교와 병원, 두 곳을 잇는 길이 모두 안전한지 확인해요.</p></li>
+    <li><h3>대비 계획서</h3><p>지킬 사람, 대비책, 시험 근거, 남은 위험을 적어 개인 계획서를 완성해요. 전·후 비교 이미지나 360° 회전 영상을 저장해 내 설계를 소개해요.</p></li>
   </ol>
   <section class="guide-touch" aria-labelledby="touchTitle"><h3 id="touchTitle">손가락으로 마을 조작하기</h3><ul>
     <li><b>돌려 보기</b>　‘둘러보기’에서 빈 곳을 손가락 하나로 끌어요.</li>
@@ -120,4 +153,4 @@
     </div>
     <footer><button type="button" id="cancelWorkshop">취소</button><button type="submit" id="saveIdea">완성하고 마을에 놓기</button></footer>
   </form>
-</dialog></body></html>
+</dialog><article id="printSheet" aria-label="인쇄할 대비 계획서"></article></body></html>

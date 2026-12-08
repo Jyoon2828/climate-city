@@ -4,7 +4,7 @@ const Inventions=(()=>{
   const colors={teal:'#328a83',sun:'#eab64e',coral:'#d87961',sky:'#688fc9',leaf:'#76a55d',plum:'#a074ae'};
   const forms={module:'전망대',umbrella:'파라솔',pavilion:'지붕 쉼터',tank:'물탱크',garden:'화단',bridge:'다리',blocks:'자유 조립'};
   const effects={none:'모양만 살펴보기',shelter:'주변에 그늘 만들기',basin:'빗물을 잠시 모으기',garden:'빗물이 땅에 스미게 하기',raised:'물 위로 길 높이기'};
-  const notes={none:'지도에 놓고 모양과 위치를 살펴봐요.',shelter:'폭염 시험에서 이 칸과 상하좌우 한 칸에 그늘이 생겨요.',basin:'집중호우 시험에서 저류지처럼 이 칸과 이웃 칸의 빗물을 잠시 모아요.',garden:'집중호우 시험에서 빗물 정원처럼 물이 땅에 스며들어요.',raised:'높은 길과 같은 높이의 받침이 생겨요. 다른 길과 연결하면 물이 차도 길 위로 다닐 수 있어요.'};
+  const notes={none:'지도에 놓고 모양과 위치를 살펴봐요.',shelter:'폭염 시험에서 이 칸과 상하좌우 한 칸에 그늘이 생겨요.',basin:'집중호우 시험에서 저류지처럼 이 칸과 이웃 칸의 빗물을 잠시 모아요.',garden:'집중호우 시험에서 빗물 정원처럼 물이 땅에 스며들어요.',raised:'구조물 아래에 높은 받침이 생겨요. 다른 길과 연결하면 물이 차도 길 위로 다닐 수 있어요.'};
   const shapes={box:'네모 블록',column:'원기둥',cone:'뾰족 지붕',dome:'둥근 지붕',plate:'납작한 판'};
   const has=(options,key)=>Object.hasOwn(options,key);
   function suggest(text){

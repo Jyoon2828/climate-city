@@ -102,10 +102,43 @@ const CaseArt = (() => {
       for(let i=0;i<4;i++)m.box(1.12+i*.16,.015+i*.062,1.51,.19,.035,.16,'#dbc29a');
     }
   }
-  const sketches={parasol,pocket,wind,schoolyard,tunnel,square,dune:m=>coast(m,true),relocate:m=>coast(m,false)};
+  function landFill(m){
+    base(m,sand);
+    m.box(0,.002,0,.73,.09,1.8,'#68acb9',water);
+    for(const z of [.16,.75,1.35])m.box(.28,.096,z,.045,.012,.27,'#c1e3dd');
+    // A low road beside the fill gives the two ground levels a common reference.
+    m.box(.76,.008,.04,.40,.025,1.65,'#787d77');
+    for(const z of [.10,.55,1.0,1.46])m.box(.94,.034,z,.024,.006,.16,'#f4d898');
+    const foot=1.23,crest=1.67,high=.44,front=1.77;
+    m.box(crest,0,.03,3-crest,high,front-.03,'#c9a376','#e0ca94');
+    m.quad([foot,.012,.03],[foot,.012,front],[crest,high,front],[crest,high,.03],'#dcc18a');
+    m.tri([foot,.012,front],[crest,.012,front],[crest,high,front],'#c3a073');
+    m.quad([1.37,.14,front+.002],[3,.14,front+.002],[3,.19,front+.002],[1.42,.19,front+.002],'#e4c397');
+    m.box(1.73,high,.10,1.18,.014,.44,'#afbc87');
+    model(m,'tree',1.8,-.10,high+.015,1);
+  }
+  function tidalValve(m){
+    // Cut away the street's front face so the grate and its buried pipe stay visible.
+    m.box(0,-.57,0,3,.03,1.8,'#ad9478');
+    m.box(0,-.54,0,.95,.49,1.79,'#6aaab8',water);
+    m.box(.95,-.54,0,2.05,.55,1.8,'#b8a285','#cfcaac');
+    m.box(1.06,.014,1.02,1.90,.026,.66,'#737c7b');
+    for(const x of [1.16,1.66,2.16,2.66])m.box(x,.042,1.27,.18,.006,.025,'#f1d18d');
+    model(m,'home',1.75,-.15,.014);
+    m.box(1.95,-.33,1.803,.25,.34,.025,'#4b6064');
+    m.box(1.89,.042,1.49,.37,.014,.30,'#42575b');
+    for(let i=0;i<4;i++)m.box(1.92+i*.081,.056,1.50,.032,.009,.28,'#a4abaa');
+    m.box(.81,-.40,1.831,1.40,.23,.035,'#aeb9b4');
+    m.box(.81,-.36,1.868,1.36,.14,.012,'#4f6970');
+    m.box(.84,-.39,1.886,.072,.21,.032,'#d98843');
+    m.box(.81,-.20,1.88,.12,.052,.05,'#e4b060');
+    m.box(.12,-.31,1.835,.39,.055,.016,'#e1f3eb');
+    m.tri([.50,-.37,1.857],[.69,-.28,1.857],[.50,-.19,1.857],'#e1f3eb');
+  }
+  const sketches={parasol,pocket,wind,schoolyard,tunnel,square,landFill,tidalValve,dune:m=>coast(m,true),relocate:m=>coast(m,false)};
   function draw(canvas,key){
     const m=new CityEngine.Mesh();sketches[key](m);
-    CityEngine.draw(canvas,m.finish(),{yaw:-.53,pitch:.50,center:[1.50,key==='tunnel'?-.06:.24,.90],span:3.72,vertical:2.28},true);
+    CityEngine.draw(canvas,m.finish(),{yaw:-.53,pitch:.50,center:[1.50,(key==='tunnel'||key==='tidalValve')?-.06:.24,.90],span:3.72,vertical:2.28},true);
   }
   return {draw};
 })();

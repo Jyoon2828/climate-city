@@ -19,6 +19,18 @@ const Landscape = (() => {
   const seaLevels=[-.18,.33,.74,.82];
   const directions=[[0,-1,'north'],[1,0,'east'],[0,1,'south'],[-1,0,'west']];
   const coastNames={west:'항구 쪽',north:'북쪽',south:'남쪽',east:'동쪽'};
+  // The outlet and the inland drain are the ends of one underground pipe.
+  // The two pipe mouths sit at different relative elevations.
+  const outlets=[
+    {id:'harbor',name:'항구 배수관',coast:'west',coastCell:79,cell:82,mouth:.14},
+    {id:'south',name:'남쪽 배수관',coast:'south',coastCell:159,cell:120,mouth:.39}
+  ];
+  function elevations(board){
+    if(!board.terrainRaised?.length)return heights;
+    const result=heights.slice();
+    for(const i of board.terrainRaised)if(heights[i]>=0&&heights[i]<2)result[i]=heights[i]+1;
+    return result;
+  }
   const edges=heights.map((h,i)=>{
     if(h<0)return [];
     const x=i%size,z=Math.floor(i/size),out=[];
@@ -33,9 +45,9 @@ const Landscape = (() => {
     return [x?i-1:-1,x<size-1?i+1:-1,i-size,i+size].filter(j=>j>=0&&j<heights.length);
   }
   const land=heights.map((_,i)=>i).filter(i=>heights[i]>=0);
-  const bed=heights.map(ground);
   const landPairs=land.flatMap(i=>neighbors(i).filter(j=>j>i&&heights[j]>=0).map(j=>[i,j]));
-  function coastalFlood(board,strength,groundWater,intakes,overtopped){
+  function coastalFlood(board,levels,strength,groundWater,intakes,overtopped,backflow,closedValves){
+    const bed=levels.map(ground);
     const tide=seaLevels[strength],inlets=[];
     for(const i of land){
       for(const edge of edges[i]){
@@ -45,6 +57,17 @@ const Landscape = (() => {
         inlets.push({i,crest});intakes.add(edge.area);
         if(wall)overtopped.add(edge.area);
       }
+    }
+    for(const outlet of outlets){
+      if(tide<=outlet.mouth)continue;
+      if(board.valves?.includes(outlet.id)){
+        closedValves.add(outlet.id);
+        continue;
+      }
+      const crest=Math.max(outlet.mouth,bed[outlet.cell]);
+      if(tide<=crest)continue;
+      inlets.push({i:outlet.cell,crest});
+      backflow.add(outlet.id);
     }
     const depth=new Float64Array(heights.length),change=new Float64Array(heights.length);
     // Compare designs over the same interval. A submerged crest limits inflow,
@@ -66,32 +89,33 @@ const Landscape = (() => {
   }
   function flooding(board,mode,strength){
     const groundWater=new Map(),water=new Set(),intakes=new Set();
-    const held=new Set(),overtopped=new Set();
+    const held=new Set(),overtopped=new Set(),backflow=new Set(),closedValves=new Set();
+    const levels=elevations(board);
     if(mode==='sea'){
-      coastalFlood(board,strength,groundWater,intakes,overtopped);
+      coastalFlood(board,levels,strength,groundWater,intakes,overtopped,backflow,closedValves);
     }else if(mode==='flood'){
-      const load=heights.map((h,i)=>{
+      const load=levels.map((h,i)=>{
         if(h<0)return 0;
         const local=Number(['garden','permeable'].includes(board[i]));
-        const nearby=Number(neighbors(i).some(j=>board[j]==='garden'&&heights[j]<=h));
+        const nearby=Number(neighbors(i).some(j=>board[j]==='garden'&&levels[j]<=h));
         return Math.max(0,strength-h-local-nearby);
       });
       for(const i of land.filter(i=>board[i]==='basin')){
         // A basin holds four units, filling from its own plot, then adjacent runoff.
         let space=4;
-        const catchment=[i,...neighbors(i).filter(j=>heights[j]>=heights[i]&&board[j]!=='basin')];
+        const catchment=[i,...neighbors(i).filter(j=>levels[j]>=levels[i]&&board[j]!=='basin')];
         for(const j of catchment){
           const take=Math.min(space,load[j]);load[j]-=take;space-=take;
           if(!space)break;
         }
         if(space<4)held.add(i);
       }
-      for(const i of land)if(load[i]>0)groundWater.set(i,ground(heights[i])+.23+(load[i]-1)*.345);
+      for(const i of land)if(load[i]>0)groundWater.set(i,ground(levels[i])+.23+(load[i]-1)*.345);
     }
     for(const [i,level] of groundWater){
-      if(board[i]!=='raised'||level>ground(heights[i])+deck+.012)water.add(i);
+      if(board[i]!=='raised'||level>ground(levels[i])+deck+.012)water.add(i);
     }
-    return {groundWater,water,intakes,overtopped,held};
+    return {groundWater,water,intakes,overtopped,held,backflow,closedValves};
   }
-  return {size,middleStart,highStart,heights,bands,ground,deck,wallHeight,seaLevels,edges,coastNames,neighbors,flooding};
+  return {size,middleStart,highStart,heights,bands,ground,deck,wallHeight,seaLevels,outlets,elevations,edges,coastNames,neighbors,flooding};
 })();
