@@ -35,8 +35,8 @@ const Investigation=(()=>{
     if(!key){$('causeFeedback').textContent='먼저 위에서 옮길 카드를 골라요.';return;}
     if(key!==slot){$('causeFeedback').textContent=glossary[slot][1]+' 다른 카드를 살펴보세요.';return;}
     book.links[slot]=true;selected=null;replay();drawCards();
-    $('causeFeedback').textContent=Object.keys(glossary).every(k=>book.links[k])?'세 가지 변화를 연결했어요. 한 가지를 골라 내 생각을 남겨요.':glossary[key][0]+' 카드를 연결했어요.';
-    const target=$('causeBank').querySelector('button');(target||$('causeThought')).focus({preventScroll:true});
+    $('causeFeedback').textContent=Object.keys(glossary).every(k=>book.links[k])?'세 가지 변화를 연결했어요. 하나를 골라 왜 이어지는지 말해 보세요.':glossary[key][0]+' 카드를 연결했어요.';
+    const target=$('causeBank').querySelector('button');(target||$('toImpact')).focus({preventScroll:true});
   }
   function drawCards(){
     const bank=$('causeBank'),slots=$('causeSlots');bank.replaceChildren();slots.replaceChildren();
@@ -55,7 +55,7 @@ const Investigation=(()=>{
       };
       b.onpointercancel=()=>{drag?.ghost?.remove();drag=null;};bank.append(b);
     }
-    if(!bank.childElementCount)bank.append(el('p','모든 카드를 연결했어요. 아래에 내 생각을 써 보세요.'));
+    if(!bank.childElementCount)bank.append(el('p','모든 카드를 연결했어요. 어느 변화가 우리 마을에 닿을까요?'));
     for(const [key,[answer,clue]] of Object.entries(glossary)){
       if(key==='gas'||key==='heat')slots.append(el('h4',key==='gas'?'무엇이 지구를 덥게 할까요?':'높아진 기온에서 갈라지는 세 가지 변화'));
       const row=el('div');row.className='cause-row';row.dataset.kind=key;
@@ -70,7 +70,6 @@ const Investigation=(()=>{
     damageKey=key;switches('damageChoices',hazards,key,showDamage);
     const [place,title,story,question,source,url]=damage[key];
     $('damageStory').replaceChildren(el('small',place),el('h4',title),el('p',story),el('p',question),link(source,url));
-    $('impactThought').value=book.damage[key]||'';
   }
   function showGraph(key){
     graphKey=key;switches('graphChoices',{temp:'연평균 기온',days:'폭염일수',sea:'해수면 높이'},key,showGraph);
@@ -81,7 +80,6 @@ const Investigation=(()=>{
     }
     const foot=el('div');foot.className='chart-sources';foot.append(...g.sources.map(([name,url])=>link(name,url)));
     chart.replaceChildren(el('figcaption',g.title),el('small','가로 막대 눈금 · 0 ~ '+g.max+' '+g.unit),plot,el('p',g.hint),foot);
-    $('graphThought').value=book.graph[key]||'';
   }
   let lastBoard,lastLayout,lastSignature;
   function signature(){
@@ -116,7 +114,7 @@ const Investigation=(()=>{
     const body=table.createTBody();
     for(let s=1;s<=3;s++){
       const trial=entry(s),r=trial?.result,row=body.insertRow(),head=el('th');head.scope='row';
-      if(interactive){const b=el('button',levels[s]);b.setAttribute('aria-label',levels[s]+' 세기 선택');b.onclick=()=>{setStrength(s);$('prediction').focus();};head.append(b);}else head.textContent=levels[s];
+      if(interactive){const b=el('button',levels[s]);b.setAttribute('aria-label',levels[s]+' 세기 선택');b.onclick=()=>{setStrength(s);(tested()?$('revealed').querySelector('h3'):$('predictionChoices').querySelector('input')).focus();};head.append(b);}else head.textContent=levels[s];
       row.append(head);
       if(!r){const c=row.insertCell();c.colSpan=3;c.textContent='아직 시험하지 않았어요.';}
       else{row.insertCell().textContent=r.safe+'/'+r.total+'곳';row.insertCell().textContent=r.path?'이어짐':'끊김';row.insertCell().textContent=r.limit;}
@@ -127,34 +125,83 @@ const Investigation=(()=>{
   function showTest(){
     const trial=entry(),done=!!trial?.result;
     $('severity').value=state.severity;$('severity').setAttribute('aria-valuetext',timeName(state.severity));$('timeLabel').textContent=timeName(state.severity);
-    $('prediction').value=trial?.prediction||'';$('prediction').readOnly=done;
-    $('revealed').hidden=!done;$('runTrial').hidden=done;$('trialMessage').textContent=done?'내 예상을 저장했어요. 아래 결과와 비교해요.':'';
-    $('reason').value=trial?.reason||'';$('limitTable').replaceChildren(makeTable(true));
+    const choices=$('predictionChoices');
+    choices.hidden=done;
+    const options=[...choices.querySelectorAll('input')];
+    for(const option of options)option.checked=option.value===trial?.prediction;
+    const previous=trial?.prediction;
+    const saved=$('savedPrediction');
+    saved.hidden=!previous||(!done&&options.some(option=>option.checked));
+    saved.textContent=previous?'내 예상 · '+previous:'';
+    $('revealed').hidden=!done;$('runTrial').hidden=done;$('trialMessage').textContent='';
+    $('limitTable').replaceChildren(makeTable(true));
     if(state.hazard==='heat')$('limitTable').append(el('small','폭염 모형은 그늘의 유무로 건물과 길을 판정해요. 세기를 바꿔도 결과가 같을 수 있어요.'));
   }
   const planFields={planPeople:'지킬 사람과 장소',planAction:'선택한 대비책과 작동 원리',planClaim:'시험 근거로 내린 결론',planNext:'남은 위험과 다음 설계'};
   function plan(){return book.plans[state.hazard]||(book.plans[state.hazard]={});}
-  function recordsForPlan(){
-    const papers=el('div');papers.append(makeTable(false));
-    for(let n=1;n<=3;n++){const t=entry(n);if(!t?.result)continue;
-      const block=el('section');block.className='trial-paper';block.append(el('h4',timeName(n)),el('p','내 예상 · '+t.prediction),el('p','설계 전 · '+evidence(t.before)),el('p','내 설계 · '+evidence(t.result)),el('p','내 설명 · '+(t.reason||'아직 작성하지 않았어요.')));papers.append(block);
+  function designChanges(){
+    const placed=new Map();
+    let cleared=0;
+    terrain.forEach((height,i)=>{
+      const type=state.board[i];
+      if(height<0||type===baseline[i])return;
+      if(type)placed.set(type,(placed.get(type)||0)+1);
+      else cleared++;
+    });
+    const items=[...placed].map(([type,count])=>(kinds[type]?.[0]||'내 구조물')+' '+count+'곳');
+    if(cleared)items.push('비운 자리 '+cleared+'곳');
+    for(const [key,name] of [['walls','해안 둑'],['terrainRaised','높인 터'],['valves','역류 방지문']]){
+      const count=state.board[key]?.length;
+      if(count)items.push(name+' '+count+'곳');
+    }
+    return items.length?'바뀐 자리 · '+items.join(', '):'처음 마을의 배치를 그대로 두었어요.';
+  }
+  function recordsForPlan(printing=false){
+    const papers=el('div');
+    const current=book.trials.filter(t=>t.hazard===state.hazard&&t.design===signature()&&t.result);
+    const active=entry()?.result?entry():current.at(-1);
+    if(active){
+      papers.append(el('p',timeName(active.strength)+' 시험 · 내 예상은 “'+active.prediction+'”'),
+        el('p','안전한 건물 · 설계 전 '+active.before.safe+'/'+active.before.total+'곳 → 설계 후 '+active.result.safe+'/'+active.result.total+'곳'),
+        el('p','학교–병원 길 · 설계 전 '+(active.before.path?'이어짐':'끊김')+' → 설계 후 '+(active.result.path?'이어짐':'끊김')));
+    }else papers.append(el('p','이 설계의 시험 결과가 여기에 들어와요. 안전 시험에서 예상 하나를 골라 시험해 보세요.'));
+    if(current.length){
+      const all=el('details');all.open=printing;all.append(el('summary','세기별 한계 표와 자세한 결과'),makeTable(false));
+      for(const t of current){
+        const block=el('section');block.className='trial-paper';
+        block.append(el('h4',timeName(t.strength)),el('p','내 예상 · '+t.prediction),el('p','설계 전 · '+evidence(t.before)),el('p','설계 후 · '+evidence(t.result)));
+        if(t.reason)block.append(el('p','내 설명 · '+t.reason));
+        all.append(block);
+      }
+      papers.append(all);
     }
     const past=book.trials.filter(t=>t.hazard===state.hazard&&t.design!==signature()&&t.result);
-    if(past.length){const list=el('details');list.append(el('summary','이전 설계·모형에서 했던 시험 '+past.length+'개'));
-      for(const r of past)list.append(el('p',timeName(r.strength)+' · '+evidence(r.result)+' · 예상 '+r.prediction+' · 설명 '+(r.reason||'미작성')));papers.append(list);}
+    if(past.length){const list=el('details');list.open=printing;list.append(el('summary','이전 설계·모형의 시험 '+past.length+'개'));
+      for(const r of past)list.append(el('p',timeName(r.strength)+' · '+evidence(r.result)+' · 예상 '+r.prediction+(r.reason?' · 설명 '+r.reason:'')));papers.append(list);}
     return papers;
   }
-  function showPlan(){for(const id of Object.keys(planFields))$(id).value=plan()[id]||'';$('planHazard').value=state.hazard;$('planEvidence').replaceChildren(recordsForPlan());}
+  function previousWriting(){
+    const lines=[];
+    function add(label,value){if(value?.trim())lines.push(el('p',label+' · '+value));}
+    for(const [key,label] of Object.entries(planFields))add(label,plan()[key]);
+    add('마을 소개',state.note);add('원인 연결',book.thought);
+    for(const [k,txt] of Object.entries(book.graph))if(graphs[k])add(graphs[k].name,txt);
+    for(const [k,txt] of Object.entries(book.damage))if(hazards[k])add(hazards[k]+' 피해 사례',txt);
+    return lines;
+  }
+  function showPlan(){
+    $('planHazard').textContent='대비할 위험 · '+hazards[state.hazard];
+    $('reflection').value=plan().reflection||'';
+    $('designChanges').textContent=designChanges();
+    $('planEvidence').replaceChildren(recordsForPlan());
+    const old=previousWriting();$('previousWriting').hidden=!old.length;
+    $('previousWriting').querySelector('div').replaceChildren(...old);
+  }
   function print(){
-    const out=$('printSheet');out.replaceChildren(el('h1',(state.title.trim()||'내가 설계한 마을')+' · 기후 대비 계획서'),el('p','대비할 위험 · '+hazards[state.hazard]));
-    const add=(label,value)=>{out.append(el('h2',label),el('p',value||'아직 작성하지 않았어요.'));};
-    add('지킬 사람과 장소',plan().planPeople);add('선택한 대비책과 작동 원리',plan().planAction);
-    out.append(el('h2','내 시험 근거'),recordsForPlan());out.querySelector('details')?.setAttribute('open','');
-    add('시험 근거로 내린 결론',plan().planClaim);add('남은 위험과 다음 설계',plan().planNext);
-    if(state.note.trim())add('마을 소개',state.note);
-    if(book.thought)add('원인을 연결하며 떠올린 생각',book.thought);
-    for(const [k,txt] of Object.entries(book.graph))if(txt)add(graphs[k].name+' 관측 그래프에서 읽은 점',txt);
-    for(const [k,txt] of Object.entries(book.damage))if(txt)add(hazards[k]+' 피해 사례를 읽은 생각',txt);
+    const out=$('printSheet');out.replaceChildren(el('h1',(state.title.trim()||'내가 설계한 마을')+' · 기후 대비 계획서'),
+      el('p','대비할 위험 · '+hazards[state.hazard]),el('h2','내 설계'),el('p',designChanges()),el('h2','내 시험 근거'),recordsForPlan(true));
+    if(plan().reflection?.trim())out.append(el('h2','내 생각 한 문장'),el('p',plan().reflection));
+    const old=previousWriting();if(old.length)out.append(el('h2','예전에 쓴 글'),...old);
     out.append(el('small',$('timeDisclaimer').textContent));document.body.classList.add('printing-plan');window.print();
   }
   function init(){
@@ -164,15 +211,13 @@ const Investigation=(()=>{
     }
     $('readTabs').onclick=e=>{if(e.target.dataset.page)pageView(e.target.dataset.page);};
     for(const b of document.querySelectorAll('[data-next]'))b.onclick=()=>pageView(b.dataset.next,true);
-    $('causeThought').value=book.thought||'';$('causeThought').oninput=e=>{book.thought=e.target.value;replay();};
-    $('impactThought').oninput=e=>{book.damage[damageKey]=e.target.value;replay();};
-    $('graphThought').oninput=e=>{book.graph[graphKey]=e.target.value;replay();};
-    $('prediction').oninput=e=>{draft().prediction=e.target.value;replay();};
-    $('reason').oninput=e=>{const r=entry();if(r?.result){r.reason=e.target.value;replay();}};
-    $('runTrial').onclick=()=>{const t=draft();if(!t.prediction.trim()){$('trialMessage').textContent='예상하는 장소나 이유를 한 가지 남겨 보세요.';$('prediction').focus();return;}
+    $('predictionChoices').onchange=e=>{
+      if(e.target.name!=='forecast'||tested())return;
+      draft().prediction=e.target.value;replay();showTest();
+    };
+    $('runTrial').onclick=()=>{const t=draft();if(!t.prediction.trim()){$('trialMessage').textContent='내 예상 하나를 먼저 골라요.';$('predictionChoices').querySelector('input').focus();return;}
       t.before=record(baseline);t.result=record(state.board);side='after';heightOnly=false;replay();update();$('revealed').querySelector('h3').focus();};
-    for(const id of Object.keys(planFields))$(id).oninput=e=>{plan()[id]=e.target.value;replay();};
-    $('planHazard').onchange=e=>{state.hazard=e.target.value;replay();setPalette();update();};
+    $('reflection').oninput=e=>{plan().reflection=e.target.value;replay();};
     $('printPlan').onclick=print;window.addEventListener('afterprint',()=>document.body.classList.remove('printing-plan'));
     drawCards();showDamage('heat');showGraph('temp');pageView('cause');
   }

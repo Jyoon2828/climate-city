@@ -461,7 +461,7 @@ function change(board,layout=state.layoutVersion){cancelGesture();history.push({
 $('undo').onclick=()=>{if(!history.length)return;cancelGesture();const prior=history.pop();state.board=prior.board;state.layoutVersion=prior.layout;baseline=prior.layout===1?legacy:cityPlan;selected=inspected=-1;tell('한 단계 되돌렸어요.');replay();update();};
 $('newCity').onclick=()=>{if(confirm('기존 마을 대신 항구 도시 배치로 시작할까요? 되돌리기로 돌아갈 수 있어요.')){inspected=-1;change({...cityPlan},2);tell('항구 도시 배치를 열었어요.');}};
 $('reset').onclick=()=>{if(confirm('마을을 처음 배치로 되돌릴까요?')){inspected=-1;change({...baseline});tell('처음 배치로 되돌렸어요.');}};
-for(const key of ['hazard','severity','title','note']){
+for(const key of ['hazard','severity','title']){
   const field=$(key);field.value=state[key];field.addEventListener(key==='hazard'?'change':'input',()=>{
     state[key]=key==='severity'?Number(field.value):field.value;if(key==='hazard'){tool='look';setPalette();}replay();update();
   });
